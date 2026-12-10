@@ -89,6 +89,18 @@ Report it anonymously and help us build a cleaner environment.</p>
 <input type="file" id="videoInput" accept="video/*" hidden>
 <input type="file" id="galleryInput" accept="image/*,video/*" hidden>
 
+<video id="livePreview" autoplay muted playsinline
+  style="display:none;width:100%;max-height:350px;
+  object-fit:cover;border-radius:10px;background:#000;">
+</video>
+
+<button type="button" id="stopRecordBtn"
+  style="display:none;width:100%;padding:14px;
+  margin-top:10px;background:#dc2626;color:white;
+  border:0;border-radius:8px;font-weight:bold;">
+  ⏹ Stop Recording
+</button>
+
 <img id="preview" alt="Selected photo">
 <video id="videoPreview" controls playsinline></video>
 
@@ -137,6 +149,10 @@ const videoInput=document.getElementById("videoInput");
 const galleryInput=document.getElementById("galleryInput");
 
 const preview=document.getElementById("preview");
+
+const livePreview = document.getElementById("livePreview");
+const stopRecordBtn = document.getElementById("stopRecordBtn");
+
 const videoPreview=document.getElementById("videoPreview");
 const recordingInfo=document.getElementById("recordingInfo");
 
@@ -179,55 +195,102 @@ recordingInfo.textContent="";
 }
 
 cameraBtn.addEventListener("click",()=>photoInput.click());
-videoBtn.addEventListener("click",async()=>{
-if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
-alert("Video recording is not supported in this browser. Please use Gallery.");
-return;
-}
 
-try{
-cameraStream=await navigator.mediaDevices.getUserMedia({
-video:{facingMode:{ideal:"environment"}},audio:false
+videoBtn.addEventListener("click", async () => {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    alert("Video recording is not supported. Please use Gallery.");
+    return;
+  }
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false
+    });
+
+    // Show live camera view
+    livePreview.srcObject = cameraStream;
+    livePreview.style.display = "block";
+    preview.style.display = "none";
+    videoPreview.style.display = "none";
+
+    const mimeType = [
+      "video/webm;codecs=vp8",
+      "video/webm",
+      "video/mp4"
+    ].find(type => MediaRecorder.isTypeSupported(type));
+
+    recorder = new MediaRecorder(
+      cameraStream,
+      mimeType ? { mimeType } : undefined
+    );
+
+    videoChunks = [];
+    seconds = 0;
+
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) videoChunks.push(event.data);
+    };
+
+    recorder.onstop = () => {
+      clearInterval(timer);
+
+      const blob = new Blob(videoChunks, {
+        type: recorder.mimeType || "video/webm"
+      });
+
+      const extension = blob.type.includes("mp4") ? "mp4" : "webm";
+
+      const file = new File(
+        [blob],
+        "campus-waste-video." + extension,
+        { type: blob.type }
+      );
+
+      showFile(file);
+
+      livePreview.srcObject = null;
+      livePreview.style.display = "none";
+      stopRecordBtn.style.display = "none";
+
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+
+      recordingInfo.textContent = "Video recording completed.";
+    };
+
+    recorder.start();
+
+    stopRecordBtn.style.display = "block";
+    recordingInfo.textContent = "🔴 Recording: 0 / 30 seconds";
+
+    timer = setInterval(() => {
+      seconds++;
+      recordingInfo.textContent =
+        "🔴 Recording: " + seconds + " / 30 seconds";
+
+      if (seconds >= 30) {
+        stopRecording();
+      }
+    }, 1000);
+
+  } catch (error) {
+    alert("Camera permission denied or camera unavailable.");
+  }
 });
 
-const mimeType=["video/webm;codecs=vp8","video/webm","video/mp4"]
-.find(type=>MediaRecorder.isTypeSupported(type));
+// Stop button: user can stop before 30 seconds
+stopRecordBtn.addEventListener("click", stopRecording);
 
-recorder=new MediaRecorder(cameraStream,mimeType?{mimeType}:undefined);
-videoChunks=[];
-seconds=0;
+function stopRecording() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
 
-recorder.ondataavailable=e=>{
-if(e.data.size)videoChunks.push(e.data);
-};
-
-recorder.onstop=()=>{
-clearInterval(timer);
-const blob=new Blob(videoChunks,{type:recorder.mimeType||"video/webm"});
-const extension=blob.type.includes("mp4")?"mp4":"webm";
-const file=new File([blob],"campus-waste-video."+extension,{type:blob.type});
-showFile(file);
-cameraStream.getTracks().forEach(track=>track.stop());
-cameraStream=null;
-recordingInfo.textContent="Video recording complete.";
-};
-
-recorder.start();
-recordingInfo.textContent="🔴 Recording: 0 / 30 seconds";
-timer=setInterval(()=>{
-seconds++;
-recordingInfo.textContent="🔴 Recording: "+seconds+" / 30 seconds";
-if(seconds>=30)stopRecording();
-},1000);
-
-}catch(error){
-alert("Camera permission denied or camera unavailable. Please allow camera access.");
-}
-});
-
-function stopRecording(){
-if(recorder&&recorder.state!=="inactive")recorder.stop();
-clearInterval(timer);
+  if (recorder && recorder.state !== "inactive") {
+    recorder.stop();
+  }
 }
 
 galleryBtn.addEventListener("click",()=>galleryInput.click());
