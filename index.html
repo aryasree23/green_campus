@@ -119,6 +119,16 @@ Submit Anonymous Report
 </footer>
 
 <script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+const SUPABASE_URL = "https://hdxpfduhlwbhbbktjgzm.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_zoTwtMeAD2V-cSqh8lIwqg_TYoYH38v";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 const cameraBtn=document.getElementById("cameraBtn");
 const videoBtn=document.getElementById("videoBtn");
 const galleryBtn=document.getElementById("galleryBtn");
@@ -227,15 +237,94 @@ photoInput.addEventListener("change",e=>showFile(e.target.files[0]));
 videoInput.addEventListener("change",e=>showFile(e.target.files[0]));
 galleryInput.addEventListener("change",e=>showFile(e.target.files[0]));
 
-document.getElementById("reportForm").addEventListener("submit",e=>{
-e.preventDefault();
+document.getElementById("reportForm").addEventListener("submit", async (e) => {
 
-if(!selectedFile){
-alert("Please take or select a photo/video first.");
-return;
-}
+    e.preventDefault();
 
-alert("Media selected successfully! Supabase connection and report submission will be enabled in the next step.");
+    const submitBtn = document.getElementById("submitBtn");
+    const location = document.getElementById("location").value.trim();
+    const description = document.getElementById("description").value.trim();
+
+    if (!selectedFile) {
+        alert("Please select a photo or video.");
+        return;
+    }
+
+    if (!location) {
+        alert("Please enter the waste location.");
+        return;
+    }
+
+    if (selectedFile.size > 50 * 1024 * 1024) {
+        alert("File must be smaller than 50 MB.");
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Uploading... Please wait";
+
+    try {
+
+        const extension = selectedFile.name.split(".").pop()
+            .replace(/[^a-zA-Z0-9]/g, "")
+            .toLowerCase() || "file";
+
+        const filePath =
+            "reports/" + crypto.randomUUID() + "." + extension;
+
+        // Upload photo/video to Supabase Storage
+        const { data: uploadData, error: uploadError } =
+            await supabaseClient.storage
+                .from("waste-photos")
+                .upload(filePath, selectedFile, {
+                    contentType: selectedFile.type,
+                    upsert: false
+                });
+
+        if (uploadError) {
+            throw uploadError;
+        }
+
+        // Save report details in database
+        const { error: insertError } = await supabaseClient
+            .from("waste_reports")
+            .insert({
+                location: location,
+                description: description,
+                image_path: uploadData.path,
+                status: "Pending"
+            });
+
+        if (insertError) {
+            throw insertError;
+        }
+
+        alert("Report submitted successfully! Thank you for keeping our campus clean.");
+
+        document.getElementById("reportForm").reset();
+
+        selectedFile = null;
+        preview.src = "";
+        preview.style.display = "none";
+
+        videoPreview.pause();
+        videoPreview.src = "";
+        videoPreview.style.display = "none";
+
+        recordingInfo.textContent = "";
+
+    } catch (error) {
+
+        console.error("Submission error:", error);
+
+        alert("Report submission failed: " + error.message);
+
+    } finally {
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Anonymous Report";
+
+    }
 
 });
 
