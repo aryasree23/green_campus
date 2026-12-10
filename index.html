@@ -262,6 +262,7 @@ videoBtn.addEventListener("click", async () => {
     recorder.start();
 
     stopRecordBtn.style.display = "block";
+    
     recordingInfo.textContent = "🔴 Recording: 0 / 30 seconds";
 
     timer = setInterval(() => {
@@ -283,14 +284,28 @@ videoBtn.addEventListener("click", async () => {
 stopRecordBtn.addEventListener("click", stopRecording);
 
 function stopRecording() {
-  if (timer) {
+ pauseRecordBtn.addEventListener("click", () => {
+  if (!recorder) return;
+
+  if (recorder.state === "recording") {
+    recorder.pause();
     clearInterval(timer);
     timer = null;
-  }
+    pauseRecordBtn.textContent = "▶ Resume Recording";
+    recordingInfo.textContent = "⏸ Recording Paused";
+  } else if (recorder.state === "paused") {
+    recorder.resume();
+    pauseRecordBtn.textContent = "⏸ Pause Recording";
 
-  if (recorder && recorder.state !== "inactive") {
-    recorder.stop();
+    timer = setInterval(() => {
+      seconds++;
+      recordingInfo.textContent =
+        "🔴 Recording: " + seconds + " / 30 seconds";
+
+      if (seconds >= 30) stopRecording();
+    }, 1000);
   }
+});
 }
 
 galleryBtn.addEventListener("click",()=>galleryInput.click());
