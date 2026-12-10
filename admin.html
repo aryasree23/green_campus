@@ -1,27 +1,35 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Green Campus | Admin Login</title>
+<title>Green Campus | Admin Dashboard</title>
+
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f0f7f1;color:#183b2a;min-height:100vh;display:grid;place-items:center;padding:20px}
-.login-box{background:white;padding:30px;border-radius:15px;box-shadow:0 4px 18px #0002;width:100%;max-width:420px}
-h1{text-align:center;color:#166534;font-size:26px}
-p{text-align:center;color:#64748b;line-height:1.5}
-label{display:block;margin:18px 0 7px;font-weight:bold}
-input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
-button{width:100%;padding:14px;margin-top:22px;background:#15803d;color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6}
-#message{text-align:center;margin-top:15px;color:#b91c1c}
-a{display:block;text-align:center;margin-top:20px;color:#15803d}
+body{margin:0;background:#f0f7f1;color:#183b2a;padding:20px}
+.container{max-width:1000px;margin:auto}
+.box{background:white;padding:25px;border-radius:14px;box-shadow:0 4px 15px #0001;margin:20px auto}
+h1,h2{color:#166534}
+input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:7px}
+button{padding:10px 15px;border:0;border-radius:7px;background:#15803d;color:white;cursor:pointer;margin:5px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.logout{background:#b91c1c}
+.report{background:#fff;border:1px solid #d5e5d8;border-radius:10px;padding:18px;margin:15px 0}
+.report img,.report video{width:100%;max-width:450px;max-height:350px;object-fit:contain;display:block;margin:12px 0;background:#eee}
+.status{font-weight:bold;color:#166534}
+#loginBox{max-width:420px;margin:8vh auto}
+#message{color:#b91c1c}
+.hidden{display:none}
+a{color:#15803d}
 </style>
 </head>
-<body>
 
-<div class="login-box">
+<body>
+<div class="container">
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
 <h1>🌿 Green Campus</h1>
 <p>Administrator Login</p>
 
@@ -39,6 +47,24 @@ a{display:block;text-align:center;margin-top:20px;color:#15803d}
 <a href="index.html">← Back to Home</a>
 </div>
 
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+<div class="box">
+<h1>🌿 Green Campus Admin Dashboard</h1>
+<p>Waste Reports Management</p>
+<button onclick="loadReports()">Refresh Reports</button>
+<button class="logout" onclick="logout()">Logout</button>
+<p id="dashboardMessage"></p>
+</div>
+
+<div class="box">
+<h2>Submitted Reports</h2>
+<div id="reportsList">Loading reports...</div>
+</div>
+</div>
+
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://hdxpfduhlwbhbbktjgzm.supabase.co";
@@ -49,12 +75,48 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const reportsList = document.getElementById("reportsList");
+
+function showLogin() {
+  dashboard.classList.add("hidden");
+  loginBox.classList.remove("hidden");
+}
+
+function showDashboard() {
+  loginBox.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+}
+
+// Verify that the signed-in account is an approved admin
+async function checkAdmin() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (!session) {
+    showLogin();
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc("is_admin");
+
+  if (error || data !== true) {
+    await supabaseClient.auth.signOut();
+    showLogin();
+    message.textContent = "This account is not authorized as admin.";
+    return;
+  }
+
+  showDashboard();
+  loadReports();
+}
+
+// Login
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const button = document.getElementById("loginBtn");
-  const message = document.getElementById("message");
-
   button.disabled = true;
   button.textContent = "Signing in...";
   message.textContent = "";
@@ -71,12 +133,163 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     return;
   }
 
-  message.style.color = "#15803d";
-  message.textContent = "Login successful. Dashboard setup is next.";
+  await checkAdmin();
+
   button.disabled = false;
   button.textContent = "Login";
 });
-</script>
 
+// Load reports
+async function loadReports() {
+  reportsList.textContent = "Loading reports...";
+
+  const { data, error } = await supabaseClient
+    .from("waste_reports")
+    .select("id, location, description, image_path, status, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    reportsList.textContent = "Could not load reports: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    reportsList.textContent = "No reports found.";
+    return;
+  }
+
+  reportsList.innerHTML = "";
+
+  for (const report of data) {
+    const card = document.createElement("div");
+    card.className = "report";
+
+    const title = document.createElement("h3");
+    title.textContent = "Waste Report";
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + (report.location || "Not provided");
+
+    const description = document.createElement("p");
+    description.textContent = "Description: " + (report.description || "Not provided");
+
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent = "Status: " + report.status;
+
+    const date = document.createElement("p");
+    date.textContent = "Submitted: " +
+      (report.created_at ? new Date(report.created_at).toLocaleString() : "Unknown");
+
+    card.append(title, location, description, status, date);
+
+    // Generate a temporary URL for private media
+    if (report.image_path) {
+      const { data: signedData, error: signedError } =
+        await supabaseClient.storage
+          .from("waste-photos")
+          .createSignedUrl(report.image_path, 300);
+
+      if (!signedError && signedData?.signedUrl) {
+        const url = signedData.signedUrl;
+        const ext = report.image_path.split(".").pop().toLowerCase();
+
+        if (["mp4", "webm", "mov", "m4v"].includes(ext)) {
+          const video = document.createElement("video");
+          video.src = url;
+          video.controls = true;
+          video.playsInline = true;
+          card.appendChild(video);
+        } else {
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = "Waste report photo";
+          card.appendChild(img);
+        }
+
+        const download = document.createElement("a");
+        download.href = url;
+        download.target = "_blank";
+        download.rel = "noopener";
+        download.textContent = "Open / Download Media";
+        card.appendChild(download);
+      } else {
+        const mediaError = document.createElement("p");
+        mediaError.textContent = "Media could not be opened.";
+        card.appendChild(mediaError);
+      }
+    }
+
+    // Resolve button
+    const resolveBtn = document.createElement("button");
+    resolveBtn.textContent = "Mark as Resolved";
+    resolveBtn.disabled = report.status === "Resolved";
+
+    resolveBtn.onclick = () => updateStatus(report.id, "Resolved");
+
+    // Delete button
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete Report";
+    deleteBtn.className = "logout";
+    deleteBtn.onclick = () => deleteReport(report.id, report.image_path);
+
+    card.append(resolveBtn, deleteBtn);
+    reportsList.appendChild(card);
+  }
+}
+
+// Update report status
+async function updateStatus(id, newStatus) {
+  const { error } = await supabaseClient
+    .from("waste_reports")
+    .update({ status: newStatus })
+    .eq("id", id);
+
+  if (error) {
+    alert("Could not update status: " + error.message);
+    return;
+  }
+
+  alert("Report marked as Resolved.");
+  loadReports();
+}
+
+// Delete report and its media
+async function deleteReport(id, imagePath) {
+  if (!confirm("Are you sure you want to delete this report?")) return;
+
+  if (imagePath) {
+    const { error: storageError } = await supabaseClient.storage
+      .from("waste-photos")
+      .remove([imagePath]);
+
+    if (storageError) {
+      alert("Media deletion failed: " + storageError.message);
+      return;
+    }
+  }
+
+  const { error } = await supabaseClient
+    .from("waste_reports")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Report deletion failed: " + error.message);
+    return;
+  }
+
+  alert("Report deleted.");
+  loadReports();
+}
+
+// Logout
+async function logout() {
+  await supabaseClient.auth.signOut();
+  showLogin();
+}
+
+checkAdmin();
+</script>
 </body>
 </html>
