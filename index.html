@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,47 +7,45 @@
 <title>Green Campus | Waste Reporting</title>
 
 <style>
-*{box-sizing:border-box;mar
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Green Campus | Waste Reporting</title>
-
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f0f7f1;color:#183b2a}
-header{background:#14532d;color:white;padding:20px 8%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f0f7f1;color:#183b2a}
+header{background:#14532d;color:white;padding:20px 8%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h2{margin:0}
 nav a{color:white;text-decoration:none;margin-left:15px;font-weight:bold}
-.hero{text-align:center;padding:65px 20px;background:linear-gradient(135deg,#dcfce7,#bbf7d0)}
-.hero h1{font-size:36px;color:#14532d;margin-bottom:18px}
-.hero p{font-size:17px;line-height:1.6;margin-bottom:25px}
-.hero a,.main-btn{background:#15803d;color:white;padding:14px 22px;border:0;border-radius:8px;text-decoration:none;font-weight:bold;cursor:pointer}
-.container{max-width:750px;margin:40px auto;padding:20px}
+.hero{text-align:center;padding:55px 20px;background:linear-gradient(135deg,#dcfce7,#bbf7d0)}
+.hero h1{color:#14532d;font-size:34px}
+.hero p{line-height:1.6;max-width:650px;margin:12px auto}
+.container{max-width:750px;margin:35px auto;padding:20px}
 .report-box{background:white;padding:28px;border-radius:15px;box-shadow:0 4px 15px #0001}
-h2{text-align:center;color:#166534;margin-bottom:12px}
-.subtitle{text-align:center;color:#64748b;margin-bottom:22px}
-label{display:block;margin:16px 0 8px;font-weight:bold}
-input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+h2{text-align:center;color:#166534}
+.subtitle{text-align:center;color:#64748b;margin-bottom:25px}
+label{display:block;margin:18px 0 8px;font-weight:bold}
+input,textarea{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
 textarea{min-height:110px;resize:vertical}
-.media-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.media-btn{padding:18px 8px;background:#e7f5e9;color:#166534;border:1px solid #bbf7d0;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold}
-.media-btn span{display:block;font-size:27px;margin-bottom:8px}
-.media-btn:hover{background:#dcfce7}
-#preview{width:100%;max-height:350px;object-fit:contain;margin-top:15px;border-radius:10px;display:none;background:#eee}
-#videoPreview{width:100%;max-height:350px;margin-top:15px;display:none;border-radius:10px;background:#000}
-#recordingInfo{text-align:center;color:#b91c1c;font-weight:bold;margin-top:10px}
-.main-btn{width:100%;margin-top:20px;font-size:17px}
-.main-btn:disabled{opacity:.5;cursor:not-allowed}
-.anonymous{background:#dcfce7;padding:15px;border-radius:8px;text-align:center;margin-top:20px;color:#166534}
-footer{background:#14532d;color:white;text-align:center;padding:20px;margin-top:40px;line-height:1.7}
+.media-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.media-btn{padding:14px 8px;border:0;border-radius:8px;background:#e7f5e9;color:#166534;font-weight:bold;cursor:pointer}
+#preview,#videoPreview{display:none;width:100%;max-height:350px;object-fit:contain;margin-top:15px;border-radius:10px;background:#111}
+.submit-btn{width:100%;padding:15px;margin-top:25px;border:0;border-radius:8px;background:#15803d;color:white;font-size:17px;font-weight:bold;cursor:pointer}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed}
+#message,#recordingInfo{text-align:center;margin-top:15px;line-height:1.5}
+#recordingInfo{color:#b91c1c;font-weight:bold}
+.camera-screen{display:none;position:fixed;inset:0;z-index:9999;background:#000;color:white;flex-direction:column;justify-content:space-between;padding:18px}
+.camera-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#000}
+.camera-top,.camera-bottom,.camera-status{position:relative;z-index:2}
+.camera-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.camera-top button,.camera-bottom button{border:0;border-radius:30px;padding:12px 18px;cursor:pointer;font-weight:bold}
+.close-camera{background:#333;color:white}
+.camera-bottom{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:25px}
+.start-record{width:82px;height:82px;border-radius:50%!important;background:#ef3340;border:7px solid white!important;color:white;font-size:0}
+.stop-record{background:#ef3340;color:white;display:none;padding:15px 24px!important}
+.camera-status{text-align:center;font-weight:bold;text-shadow:0 1px 4px #000;min-height:25px}
+footer{background:#14532d;color:white;text-align:center;padding:22px;margin-top:40px}
 @media(max-width:600px){
-header{flex-direction:column}
-.hero h1{font-size:28px}
-.media-options{grid-template-columns:1fr}
-nav a{margin:0 7px}
+ header{flex-direction:column}
+ nav a{margin:0 7px}
+ .hero h1{font-size:27px}
+ .media-options{grid-template-columns:1fr}
+ .report-box{padding:20px}
 }
 </style>
 </head>
@@ -56,179 +53,170 @@ nav a{margin:0 7px}
 <body>
 
 <header>
-<h2>🌿 Green Campus</h2>
-<nav>
-<a href="#home">Home</a>
-<a href="#report">Report Waste</a>
-<a href="admin.html">Admin</a>
-</nav>
+  <h2>🌿 Green Campus</h2>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#report">Report Waste</a>
+    <a href="admin.html">Admin</a>
+  </nav>
 </header>
 
 <section class="hero" id="home">
-<h1>Keep Our Campus Clean & Green</h1>
-<p>See waste anywhere on campus?<br>
-Report it anonymously and help us build a cleaner environment.</p>
-<a href="#report">Report Waste Now</a>
+  <h1>Keep Our Campus Clean & Green</h1>
+  <p>Help us maintain a clean campus. Report waste locations anonymously by sharing a photo or video.</p>
+  <a href="#report" class="submit-btn" style="display:inline-block;width:auto;text-decoration:none;padding:13px 22px">Report Waste</a>
 </section>
 
-<section class="container" id="report">
-<div class="report-box">
+<main class="container" id="report">
+  <div class="report-box">
+    <h2>📝 Report Waste</h2>
+    <p class="subtitle">Your identity is not requested in this form.</p>
 
-<h2>♻️ Anonymous Waste Reporting</h2>
-<p class="subtitle">Report waste without revealing your identity.</p>
+    <form id="reportForm">
+      <label for="location">📍 Waste Location</label>
+      <input type="text" id="location" placeholder="Enter the waste location" required>
 
-<form id="reportForm">
+      <label for="description">✏️ Description / Suggestions</label>
+      <textarea id="description" placeholder="Describe the waste issue or give suggestions"></textarea>
 
-<label>📸 Choose Photo or Video</label>
+      <label>📷 Add Photo or Video</label>
+      <div class="media-options">
+        <button type="button" class="media-btn" id="photoBtn">📷 Take Photo</button>
+        <button type="button" class="media-btn" id="videoBtn">🎥 Record Video</button>
+        <button type="button" class="media-btn" id="galleryBtn">🖼 Gallery</button>
+      </div>
 
-<div class="media-options">
-<button type="button" class="media-btn" id="cameraBtn">
-<span>📷</span>Take Photo
-</button>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="galleryInput" accept="image/*,video/*" hidden>
 
-<button type="button" class="media-btn" id="videoBtn">
-<span>🎥</span>Record Video
-</button>
-<button type="button" id="startRecordBtn" style="display:none;">
-  🔴 Start Recording
-</button>
+      <img id="preview" alt="Selected photo preview">
+      <video id="videoPreview" controls playsinline></video>
 
-<button type="button" id="stopRecordBtn" style="display:none;">
-  ⏹ Stop Recording
-</button>
+      <p id="recordingInfo"></p>
 
-<p id="recordingInfo"></p>
+      <button type="submit" class="submit-btn" id="submitBtn">Submit Anonymous Report</button>
+      <p id="message" role="status"></p>
+    </form>
+  </div>
+</main>
 
-<button type="button" class="media-btn" id="galleryBtn">
-<span>🖼️</span>Gallery
-</button>
+<!-- Camera screen -->
+<div class="camera-screen" id="cameraScreen">
+  <video id="livePreview" autoplay muted playsinline></video>
+
+  <div class="camera-top">
+    <button type="button" class="close-camera" id="closeCameraBtn">✕ Close</button>
+    <span>GREEN CAMPUS CAMERA</span>
+  </div>
+
+  <div class="camera-bottom">
+    <button type="button" class="start-record" id="startRecordBtn" aria-label="Start recording">●</button>
+    <button type="button" class="stop-record" id="stopRecordBtn">■ Stop Recording</button>
+  </div>
+
+  <div class="camera-status" id="cameraStatus">Press the red button to start recording</div>
 </div>
-
-<input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
-<input type="file" id="videoInput" accept="video/*" hidden>
-<input type="file" id="galleryInput" accept="image/*,video/*" hidden>
-
-<video id="livePreview" autoplay muted playsinline
-  style="display:none;width:100%;max-height:350px;
-  object-fit:cover;border-radius:10px;background:#000;">
-</video>
-
-<button type="button" id="stopRecordBtn"
-  style="display:none;width:100%;padding:14px;
-  margin-top:10px;background:#dc2626;color:white;
-  border:0;border-radius:8px;font-weight:bold;">
-  ⏹ Stop Recording
-</button>
-
-<img id="preview" alt="Selected photo">
-<video id="videoPreview" controls playsinline></video>
-
-<p id="recordingInfo"></p>
-
-<label for="location">📍 Waste Location</label>
-<input type="text" id="location" placeholder="Eg: College Canteen, Block A" required>
-
-<label for="description">📝 Description / Suggestions</label>
-<textarea id="description" placeholder="Describe the waste or write suggestions..."></textarea>
-
-<button type="submit" class="main-btn" id="submitBtn">
-Submit Anonymous Report
-</button>
-
-</form>
-
-<div class="anonymous">
-🔒 Your identity is not requested in this form.
-</div>
-
-</div>
-</section>
 
 <footer>
-<p>© 2026 Green Campus | Anonymous Waste Reporting System</p>
-<p>Let's make our campus clean and green 🌱</p>
+  <p>© 2026 Green Campus | Anonymous Waste Reporting System</p>
+  <p>Let's make our campus clean and green 🌱</p>
 </footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+// SUPABASE CONNECTION
 const SUPABASE_URL = "https://hdxpfduhlwbhbbktjgzm.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_zoTwtMeAD2V-cSqh8lIwqg_TYoYH38v";
 
 const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
-const cameraBtn=document.getElementById("cameraBtn");
-const videoBtn=document.getElementById("videoBtn");
-const galleryBtn=document.getElementById("galleryBtn");
 
-const photoInput=document.getElementById("photoInput");
-const videoInput=document.getElementById("videoInput");
-const galleryInput=document.getElementById("galleryInput");
+// ELEMENTS
+const photoBtn = document.getElementById("photoBtn");
+const videoBtn = document.getElementById("videoBtn");
+const galleryBtn = document.getElementById("galleryBtn");
+const photoInput = document.getElementById("photoInput");
+const galleryInput = document.getElementById("galleryInput");
 
-const preview=document.getElementById("preview");
+const preview = document.getElementById("preview");
+const videoPreview = document.getElementById("videoPreview");
 
+const cameraScreen = document.getElementById("cameraScreen");
 const livePreview = document.getElementById("livePreview");
-const stopRecordBtn = document.getElementById("stopRecordBtn");
-
-const videoPreview=document.getElementById("videoPreview");
-const recordingInfo=document.getElementById("recordingInfo");
-
-let selectedFile=null;
-let cameraStream=null;
-let recorder=null;
-let videoChunks=[];
-let timer=null;
-let seconds=0;
-
-function showFile(file){
-if(!file)return;
-
-const isVideo=file.type.startsWith("video/");
-if(!isVideo&&!file.type.startsWith("image/")){
-alert("Please select an image or video.");
-return;
-}
-
-if(isVideo&&file.size>50*1024*1024){
-alert("Video is too large. Please choose a smaller video.");
-return;
-}
-
-selectedFile=file;
-preview.style.display="none";
-videoPreview.style.display="none";
-
-const url=URL.createObjectURL(file);
-
-if(isVideo){
-videoPreview.src=url;
-videoPreview.style.display="block";
-}else{
-preview.src=url;
-preview.style.display="block";
-}
-
-recordingInfo.textContent="";
-}
-
-cameraBtn.addEventListener("click",()=>photoInput.click());
-
 const startRecordBtn = document.getElementById("startRecordBtn");
 const stopRecordBtn = document.getElementById("stopRecordBtn");
+const closeCameraBtn = document.getElementById("closeCameraBtn");
+const cameraStatus = document.getElementById("cameraStatus");
 
+const recordingInfo = document.getElementById("recordingInfo");
+const reportForm = document.getElementById("reportForm");
+const submitBtn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+
+let selectedFile = null;
 let cameraStream = null;
 let recorder = null;
 let videoChunks = [];
-let timer = null;
+let recordingTimer = null;
 let seconds = 0;
+let closingAfterStop = false;
+let previewURL = null;
 
-// Open camera when Record Video is clicked
+// SHOW SELECTED PHOTO OR VIDEO
+function showFile(file) {
+  if (!file) return;
+
+  selectedFile = file;
+
+  if (previewURL) {
+    URL.revokeObjectURL(previewURL);
+  }
+
+  previewURL = URL.createObjectURL(file);
+
+  preview.style.display = "none";
+  videoPreview.style.display = "none";
+
+  if (file.type.startsWith("image/")) {
+    preview.src = previewURL;
+    preview.style.display = "block";
+  } else if (file.type.startsWith("video/")) {
+    videoPreview.src = previewURL;
+    videoPreview.style.display = "block";
+  }
+
+  recordingInfo.textContent = "Media selected: " + file.name;
+}
+
+// TAKE PHOTO
+photoBtn.addEventListener("click", () => {
+  photoInput.click();
+});
+
+photoInput.addEventListener("change", () => {
+  if (photoInput.files.length > 0) {
+    showFile(photoInput.files[0]);
+  }
+});
+
+// OPEN GALLERY
+galleryBtn.addEventListener("click", () => {
+  galleryInput.click();
+});
+
+galleryInput.addEventListener("change", () => {
+  if (galleryInput.files.length > 0) {
+    showFile(galleryInput.files[0]);
+  }
+});
+
+// OPEN CAMERA - RECORDING DOES NOT START YET
 videoBtn.addEventListener("click", async () => {
-
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    alert("Video recording is not supported. Please use Gallery.");
+    alert("Video recording is not supported in this browser. Please use Gallery.");
     return;
   }
 
@@ -238,428 +226,27 @@ videoBtn.addEventListener("click", async () => {
       audio: false
     });
 
-    // Show live camera preview only
     livePreview.srcObject = cameraStream;
-    livePreview.style.display = "block";
-    livePreview.play();
+    await livePreview.play();
 
-    preview.style.display = "none";
-    videoPreview.style.display = "none";
-
+    cameraScreen.style.display = "flex";
     startRecordBtn.style.display = "block";
     stopRecordBtn.style.display = "none";
 
-    recordingInfo.textContent = "Camera ready. Press Start Recording.";
+    cameraStatus.textContent = "Camera ready. Press the red button to record.";
 
   } catch (error) {
-    alert("Camera permission denied or camera unavailable.");
+    console.error(error);
+    alert("Please allow camera permission and try again.");
+    closeCamera();
   }
 });
 
-
-// Start recording only when Start button is clicked
+// START RECORDING ONLY AFTER RED BUTTON PRESS
 startRecordBtn.addEventListener("click", () => {
-
-  if (!cameraStream) return;
-
-  const mimeType = [
-    "video/webm;codecs=vp8",
-    "video/webm",
-    "video/mp4"
-  ].find(type => MediaRecorder.isTypeSupported(type));
-
-  recorder = new MediaRecorder(
-    cameraStream,
-    mimeType ? { mimeType } : undefined
-  );
-
-  videoChunks = [];
-  seconds = 0;
-
-  recorder.ondataavailable = event => {
-    if (event.data.size > 0) {
-      videoChunks.push(event.data);
-    }
-  };
-
-  recorder.onstop = () => {
-
-    clearInterval(timer);
-    timer = null;
-
-    const blob = new Blob(videoChunks, {
-      type: recorder.mimeType || "video/webm"
-    });
-
-    const extension = blob.type.includes("mp4") ? "mp4" : "webm";
-
-    const file = new File(
-      [blob],
-      "campus-waste-video." + extension,
-      { type: blob.type }
-    );
-
-    showFile(file);
-
-    livePreview.srcObject = null;
-    livePreview.style.display = "none";
-
-    cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
-
-    startRecordBtn.style.display = "none";
-    stopRecordBtn.style.display = "none";
-
-    recordingInfo.textContent = "Video recording completed.";
-  };
-
-  recorder.start();
-
-  startRecordBtn.style.display = "none";
-  stopRecordBtn.style.display = "block";
-
-  recordingInfo.textContent = "🔴 Recording: 0 / 30 seconds";
-
-  timer = setInterval(() => {
-
-    seconds++;
-
-    recordingInfo.textContent =
-      "🔴 Recording: " + seconds + " / 30 seconds";
-
-    if (seconds >= 30) {
-      stopRecording();
-    }
-
-  }, 1000);
-
-});
-
-
-// Stop button
-stopRecordBtn.addEventListener("click", stopRecording);
-
-
-function stopRecording() {
-
-  if (recorder && recorder.state !== "inactive") {
-    clearInterval(timer);
-    timer = null;
-    recorder.stop();
-  }
-
-}
-
-galleryBtn.addEventListener("click",()=>galleryInput.click());
-
-photoInput.addEventListener("change",e=>showFile(e.target.files[0]));
-videoInput.addEventListener("change",e=>showFile(e.target.files[0]));
-galleryInput.addEventListener("change",e=>showFile(e.target.files[0]));
-
-document.getElementById("reportForm").addEventListener("submit", async (e) => {
-
-    e.preventDefault();
-
-    const submitBtn = document.getElementById("submitBtn");
-    const location = document.getElementById("location").value.trim();
-    const description = document.getElementById("description").value.trim();
-
-    if (!selectedFile) {
-        alert("Please select a photo or video.");
-        return;
-    }
-
-    if (!location) {
-        alert("Please enter the waste location.");
-        return;
-    }
-
-    if (selectedFile.size > 50 * 1024 * 1024) {
-        alert("File must be smaller than 50 MB.");
-        return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Uploading... Please wait";
-
-    try {
-
-        const extension = selectedFile.name.split(".").pop()
-            .replace(/[^a-zA-Z0-9]/g, "")
-            .toLowerCase() || "file";
-
-        const filePath =
-            "reports/" + crypto.randomUUID() + "." + extension;
-
-        // Upload photo/video to Supabase Storage
-        const { data: uploadData, error: uploadError } =
-            await supabaseClient.storage
-                .from("waste-photos")
-                .upload(filePath, selectedFile, {
-                    contentType: selectedFile.type,
-                    upsert: false
-                });
-
-        if (uploadError) {
-            throw uploadError;
-        }
-
-        // Save report details in database
-        const { error: insertError } = await supabaseClient
-            .from("waste_reports")
-            .insert({
-                location: location,
-                description: description,
-                image_path: uploadData.path,
-                status: "Pending"
-            });
-
-        if (insertError) {
-            throw insertError;
-        }
-
-        alert("Report submitted successfully! Thank you for keeping our campus clean.");
-
-        document.getElementById("reportForm").reset();
-
-        selectedFile = null;
-        preview.src = "";
-        preview.style.display = "none";
-
-        videoPreview.pause();
-        videoPreview.src = "";
-        videoPreview.style.display = "none";
-
-        recordingInfo.textContent = "";
-
-    } catch (error) {
-
-        console.error("Submission error:", error);
-
-        alert("Report submission failed: " + error.message);
-
-    } finally {
-
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Anonymous Report";
-
-    }
-
-});
-
-window.addEventListener("beforeunload",()=>{
-if(cameraStream)cameraStream.getTracks().forEach(track=>track.stop());
-});
-
-</script>
-
-</body>
-</html>gin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f0f7f1;color:#183b2a}
-header{background:#14532d;color:white;padding:20px 8%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-nav a{color:white;text-decoration:none;margin-left:15px;font-weight:bold}
-.hero{text-align:center;padding:65px 20px;background:linear-gradient(135deg,#dcfce7,#bbf7d0)}
-.hero h1{font-size:36px;color:#14532d;margin-bottom:18px}
-.hero p{font-size:17px;line-height:1.6;margin-bottom:25px}
-.hero a,.main-btn{background:#15803d;color:white;padding:14px 22px;border:0;border-radius:8px;text-decoration:none;font-weight:bold;cursor:pointer}
-.container{max-width:750px;margin:40px auto;padding:20px}
-.report-box{background:white;padding:28px;border-radius:15px;box-shadow:0 4px 15px #0001}
-h2{text-align:center;color:#166534;margin-bottom:12px}
-.subtitle{text-align:center;color:#64748b;margin-bottom:22px}
-label{display:block;margin:16px 0 8px;font-weight:bold}
-input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
-textarea{min-height:110px;resize:vertical}
-.media-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.media-btn{padding:18px 8px;background:#e7f5e9;color:#166534;border:1px solid #bbf7d0;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold}
-.media-btn span{display:block;font-size:27px;margin-bottom:8px}
-.media-btn:hover{background:#dcfce7}
-#preview{width:100%;max-height:350px;object-fit:contain;margin-top:15px;border-radius:10px;display:none;background:#eee}
-#videoPreview{width:100%;max-height:350px;margin-top:15px;display:none;border-radius:10px;background:#000}
-#recordingInfo{text-align:center;color:#b91c1c;font-weight:bold;margin-top:10px}
-.main-btn{width:100%;margin-top:20px;font-size:17px}
-.main-btn:disabled{opacity:.5;cursor:not-allowed}
-.anonymous{background:#dcfce7;padding:15px;border-radius:8px;text-align:center;margin-top:20px;color:#166534}
-footer{background:#14532d;color:white;text-align:center;padding:20px;margin-top:40px;line-height:1.7}
-@media(max-width:600px){
-header{flex-direction:column}
-.hero h1{font-size:28px}
-.media-options{grid-template-columns:1fr}
-nav a{margin:0 7px}
-}
-</style>
-</head>
-
-<body>
-
-<header>
-<h2>🌿 Green Campus</h2>
-<nav>
-<a href="#home">Home</a>
-<a href="#report">Report Waste</a>
-<a href="admin.html">Admin</a>
-</nav>
-</header>
-
-<section class="hero" id="home">
-<h1>Keep Our Campus Clean & Green</h1>
-<p>See waste anywhere on campus?<br>
-Report it anonymously and help us build a cleaner environment.</p>
-<a href="#report">Report Waste Now</a>
-</section>
-
-<section class="container" id="report">
-<div class="report-box">
-
-<h2>♻️ Anonymous Waste Reporting</h2>
-<p class="subtitle">Report waste without revealing your identity.</p>
-
-<form id="reportForm">
-
-<label>📸 Choose Photo or Video</label>
-
-<div class="media-options">
-<button type="button" class="media-btn" id="cameraBtn">
-<span>📷</span>Take Photo
-</button>
-
-<button type="button" class="media-btn" id="videoBtn">
-<span>🎥</span>Record Video
-</button>
-
-<button type="button" class="media-btn" id="galleryBtn">
-<span>🖼️</span>Gallery
-</button>
-</div>
-
-<input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
-<input type="file" id="videoInput" accept="video/*" hidden>
-<input type="file" id="galleryInput" accept="image/*,video/*" hidden>
-
-<video id="livePreview" autoplay muted playsinline
-  style="display:none;width:100%;max-height:350px;
-  object-fit:cover;border-radius:10px;background:#000;">
-</video>
-
-<button type="button" id="stopRecordBtn"
-  style="display:none;width:100%;padding:14px;
-  margin-top:10px;background:#dc2626;color:white;
-  border:0;border-radius:8px;font-weight:bold;">
-  ⏹ Stop Recording
-</button>
-
-<img id="preview" alt="Selected photo">
-<video id="videoPreview" controls playsinline></video>
-
-<p id="recordingInfo"></p>
-
-<label for="location">📍 Waste Location</label>
-<input type="text" id="location" placeholder="Eg: College Canteen, Block A" required>
-
-<label for="description">📝 Description / Suggestions</label>
-<textarea id="description" placeholder="Describe the waste or write suggestions..."></textarea>
-
-<button type="submit" class="main-btn" id="submitBtn">
-Submit Anonymous Report
-</button>
-
-</form>
-
-<div class="anonymous">
-🔒 Your identity is not requested in this form.
-</div>
-
-</div>
-</section>
-
-<footer>
-<p>© 2026 Green Campus | Anonymous Waste Reporting System</p>
-<p>Let's make our campus clean and green 🌱</p>
-</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://hdxpfduhlwbhbbktjgzm.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_zoTwtMeAD2V-cSqh8lIwqg_TYoYH38v";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-const cameraBtn=document.getElementById("cameraBtn");
-const videoBtn=document.getElementById("videoBtn");
-const galleryBtn=document.getElementById("galleryBtn");
-
-const photoInput=document.getElementById("photoInput");
-const videoInput=document.getElementById("videoInput");
-const galleryInput=document.getElementById("galleryInput");
-
-const preview=document.getElementById("preview");
-
-const livePreview = document.getElementById("livePreview");
-const stopRecordBtn = document.getElementById("stopRecordBtn");
-
-const videoPreview=document.getElementById("videoPreview");
-const recordingInfo=document.getElementById("recordingInfo");
-
-let selectedFile=null;
-let cameraStream=null;
-let recorder=null;
-let videoChunks=[];
-let timer=null;
-let seconds=0;
-
-function showFile(file){
-if(!file)return;
-
-const isVideo=file.type.startsWith("video/");
-if(!isVideo&&!file.type.startsWith("image/")){
-alert("Please select an image or video.");
-return;
-}
-
-if(isVideo&&file.size>50*1024*1024){
-alert("Video is too large. Please choose a smaller video.");
-return;
-}
-
-selectedFile=file;
-preview.style.display="none";
-videoPreview.style.display="none";
-
-const url=URL.createObjectURL(file);
-
-if(isVideo){
-videoPreview.src=url;
-videoPreview.style.display="block";
-}else{
-preview.src=url;
-preview.style.display="block";
-}
-
-recordingInfo.textContent="";
-}
-
-cameraBtn.addEventListener("click",()=>photoInput.click());
-
-videoBtn.addEventListener("click", async () => {
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    alert("Video recording is not supported. Please use Gallery.");
-    return;
-  }
+  if (!cameraStream || recorder) return;
 
   try {
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "environment" } },
-      audio: false
-    });
-
-    // Show live camera view
-    livePreview.srcObject = cameraStream;
-    livePreview.style.display = "block";
-    preview.style.display = "none";
-    videoPreview.style.display = "none";
-
     const mimeType = [
       "video/webm;codecs=vp8",
       "video/webm",
@@ -673,47 +260,51 @@ videoBtn.addEventListener("click", async () => {
 
     videoChunks = [];
     seconds = 0;
+    closingAfterStop = false;
 
     recorder.ondataavailable = event => {
-      if (event.data.size > 0) videoChunks.push(event.data);
+      if (event.data && event.data.size > 0) {
+        videoChunks.push(event.data);
+      }
     };
 
     recorder.onstop = () => {
-      clearInterval(timer);
+      clearInterval(recordingTimer);
+      recordingTimer = null;
 
       const blob = new Blob(videoChunks, {
         type: recorder.mimeType || "video/webm"
       });
 
-      const extension = blob.type.includes("mp4") ? "mp4" : "webm";
+      if (blob.size > 0) {
+        const extension = blob.type.includes("mp4") ? "mp4" : "webm";
 
-      const file = new File(
-        [blob],
-        "campus-waste-video." + extension,
-        { type: blob.type }
-      );
+        const recordedFile = new File(
+          [blob],
+          "campus-waste-video." + extension,
+          { type: blob.type }
+        );
 
-      showFile(file);
+        showFile(recordedFile);
+      }
 
-      livePreview.srcObject = null;
-      livePreview.style.display = "none";
-      stopRecordBtn.style.display = "none";
+      recorder = null;
+      closeCamera();
 
-      cameraStream.getTracks().forEach(track => track.stop());
-      cameraStream = null;
-
-      recordingInfo.textContent = "Video recording completed.";
+      recordingInfo.textContent =
+        "Video recording completed. You can submit your report.";
     };
 
     recorder.start();
 
-    stopRecordBtn.style.display = "block";
-    
-    recordingInfo.textContent = "🔴 Recording: 0 / 30 seconds";
+    startRecordBtn.style.display = "none";
+    stopRecordBtn.style.display = "inline-block";
+    cameraStatus.textContent = "🔴 Recording: 0 / 30 seconds";
 
-    timer = setInterval(() => {
+    recordingTimer = setInterval(() => {
       seconds++;
-      recordingInfo.textContent =
+
+      cameraStatus.textContent =
         "🔴 Recording: " + seconds + " / 30 seconds";
 
       if (seconds >= 30) {
@@ -722,139 +313,121 @@ videoBtn.addEventListener("click", async () => {
     }, 1000);
 
   } catch (error) {
-    alert("Camera permission denied or camera unavailable.");
+    console.error(error);
+    alert("Unable to start video recording.");
+    recorder = null;
   }
 });
 
-// Stop button: user can stop before 30 seconds
-stopRecordBtn.addEventListener("click", stopRecording);
+// STOP RECORDING
+stopRecordBtn.addEventListener("click", () => {
+  stopRecording();
+});
 
 function stopRecording() {
- pauseRecordBtn.addEventListener("click", () => {
-  if (!recorder) return;
-
-  if (recorder.state === "recording") {
-    recorder.pause();
-    clearInterval(timer);
-    timer = null;
-    pauseRecordBtn.textContent = "▶ Resume Recording";
-    recordingInfo.textContent = "⏸ Recording Paused";
-  } else if (recorder.state === "paused") {
-    recorder.resume();
-    pauseRecordBtn.textContent = "⏸ Pause Recording";
-
-    timer = setInterval(() => {
-      seconds++;
-      recordingInfo.textContent =
-        "🔴 Recording: " + seconds + " / 30 seconds";
-
-      if (seconds >= 30) stopRecording();
-    }, 1000);
+  if (recorder && recorder.state !== "inactive") {
+    clearInterval(recordingTimer);
+    recordingTimer = null;
+    cameraStatus.textContent = "Stopping recording...";
+    recorder.stop();
   }
-});
 }
 
-galleryBtn.addEventListener("click",()=>galleryInput.click());
+// CLOSE CAMERA AND RELEASE CAMERA ACCESS
+function closeCamera() {
+  clearInterval(recordingTimer);
+  recordingTimer = null;
 
-photoInput.addEventListener("change",e=>showFile(e.target.files[0]));
-videoInput.addEventListener("change",e=>showFile(e.target.files[0]));
-galleryInput.addEventListener("change",e=>showFile(e.target.files[0]));
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
 
-document.getElementById("reportForm").addEventListener("submit", async (e) => {
+  livePreview.srcObject = null;
+  cameraScreen.style.display = "none";
+  startRecordBtn.style.display = "block";
+  stopRecordBtn.style.display = "none";
+}
 
-    e.preventDefault();
-
-    const submitBtn = document.getElementById("submitBtn");
-    const location = document.getElementById("location").value.trim();
-    const description = document.getElementById("description").value.trim();
-
-    if (!selectedFile) {
-        alert("Please select a photo or video.");
-        return;
-    }
-
-    if (!location) {
-        alert("Please enter the waste location.");
-        return;
-    }
-
-    if (selectedFile.size > 50 * 1024 * 1024) {
-        alert("File must be smaller than 50 MB.");
-        return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Uploading... Please wait";
-
-    try {
-
-        const extension = selectedFile.name.split(".").pop()
-            .replace(/[^a-zA-Z0-9]/g, "")
-            .toLowerCase() || "file";
-
-        const filePath =
-            "reports/" + crypto.randomUUID() + "." + extension;
-
-        // Upload photo/video to Supabase Storage
-        const { data: uploadData, error: uploadError } =
-            await supabaseClient.storage
-                .from("waste-photos")
-                .upload(filePath, selectedFile, {
-                    contentType: selectedFile.type,
-                    upsert: false
-                });
-
-        if (uploadError) {
-            throw uploadError;
-        }
-
-        // Save report details in database
-        const { error: insertError } = await supabaseClient
-            .from("waste_reports")
-            .insert({
-                location: location,
-                description: description,
-                image_path: uploadData.path,
-                status: "Pending"
-            });
-
-        if (insertError) {
-            throw insertError;
-        }
-
-        alert("Report submitted successfully! Thank you for keeping our campus clean.");
-
-        document.getElementById("reportForm").reset();
-
-        selectedFile = null;
-        preview.src = "";
-        preview.style.display = "none";
-
-        videoPreview.pause();
-        videoPreview.src = "";
-        videoPreview.style.display = "none";
-
-        recordingInfo.textContent = "";
-
-    } catch (error) {
-
-        console.error("Submission error:", error);
-
-        alert("Report submission failed: " + error.message);
-
-    } finally {
-
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Anonymous Report";
-
-    }
-
+// CLOSE BUTTON
+closeCameraBtn.addEventListener("click", () => {
+  if (recorder && recorder.state !== "inactive") {
+    closingAfterStop = true;
+    stopRecording();
+  } else {
+    closeCamera();
+  }
 });
 
-window.addEventListener("beforeunload",()=>{
-if(cameraStream)cameraStream.getTracks().forEach(track=>track.stop());
-});
+// SUBMIT REPORT TO SUPABASE
+reportForm.addEventListener("submit", async event => {
+  event.preventDefault();
 
+  const locationValue = document.getElementById("location").value.trim();
+  const descriptionValue = document.getElementById("description").value.trim();
+
+  if (!selectedFile) {
+    message.style.color = "#b91c1c";
+    message.textContent = "Please take a photo, record a video, or select media from Gallery.";
+    return;
+  }
+
+  if (selectedFile.size > 50 * 1024 * 1024) {
+    message.style.color = "#b91c1c";
+    message.textContent = "File is too large. Please select a file below 50 MB.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Submitting...";
+  message.textContent = "";
+
+  try {
+    const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filePath = "reports/" + crypto.randomUUID() + "-" + safeName;
+
+    // UPLOAD MEDIA TO PRIVATE STORAGE BUCKET
+    const { error: uploadError } = await supabaseClient.storage
+      .from("waste-photos")
+      .upload(filePath, selectedFile, {
+        contentType: selectedFile.type,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    // SAVE REPORT DETAILS
+    const { error: insertError } = await supabaseClient
+      .from("waste_reports")
+      .insert([{
+        location: locationValue,
+        description: descriptionValue,
+        image_path: filePath,
+        status: "Pending"
+      }]);
+
+    if (insertError) throw insertError;
+
+    message.style.color = "#15803d";
+    message.textContent = "Report submitted successfully. Thank you for helping keep our campus clean!";
+
+    reportForm.reset();
+    selectedFile = null;
+    preview.style.display = "none";
+    videoPreview.style.display = "none";
+    preview.removeAttribute("src");
+    videoPreview.removeAttribute("src");
+    recordingInfo.textContent = "";
+
+  } catch (error) {
+    console.error("Report submission error:", error);
+    message.style.color = "#b91c1c";
+    message.textContent = "Report submission failed: " + (error.message || "Please try again.");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit Anonymous Report";
+  }
+});
 </script>
 
 </body>
