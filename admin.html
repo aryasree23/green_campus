@@ -228,10 +228,14 @@ async function loadReports() {
     resolveBtn.onclick = () => updateStatus(report.id, "Resolved");
 
     // Delete button
-    const deleteBtn = document.createElement("button");
-    deleteBtn.textContent = "Delete Report";
-    deleteBtn.className = "logout";
-    deleteBtn.onclick = () => deleteReport(report.id, report.image_path);
+    // Delete button
+const deleteBtn = document.createElement("button");
+deleteBtn.textContent = "Delete Report";
+deleteBtn.className = "logout";
+
+deleteBtn.addEventListener("click", async () => {
+  await deleteReport(report.id, report.image_path, deleteBtn);
+});
 
     card.append(resolveBtn, deleteBtn);
     reportsList.appendChild(card);
