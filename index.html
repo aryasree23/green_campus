@@ -113,6 +113,11 @@ textarea {
   cursor: pointer;
 }
 
+.media-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
 #preview, #videoPreview {
   display: none;
   width: 100%;
@@ -150,9 +155,11 @@ textarea {
 #recordingInfo {
   color: #b91c1c;
   font-weight: bold;
+  overflow-wrap: anywhere;
 }
 
 .media-meta {
+  display: none;
   margin-top: 12px;
   padding: 12px 14px;
   background: #f0fdf4;
@@ -164,11 +171,12 @@ textarea {
 }
 
 .media-meta p {
-  margin: 4px 0;
+  margin: 5px 0;
   font-size: 14px;
 }
 
 /* CAMERA SCREEN */
+
 .camera-screen {
   display: none;
   position: fixed;
@@ -295,10 +303,14 @@ footer {
 
 <section class="hero" id="home">
   <h1>Keep Our Campus Clean & Green</h1>
-  <p>Help us maintain a clean campus. Report waste locations anonymously by sharing a photo or video.</p>
+  <p>
+    Help us maintain a clean campus.
+    Report waste locations anonymously by sharing a photo or video.
+  </p>
+
   <a href="#report" class="submit-btn"
      style="display:inline-block;width:auto;text-decoration:none;padding:13px 22px">
-     Report Waste
+    Report Waste
   </a>
 </section>
 
@@ -306,13 +318,17 @@ footer {
   <div class="report-box">
 
     <h2>📝 Report Waste</h2>
-    <p class="subtitle">Your identity is not requested in this form.</p>
+
+    <p class="subtitle">
+      Your identity is not requested in this form.
+    </p>
 
     <form id="reportForm">
 
       <label>📷 Add Photo or Video</label>
 
       <div class="media-options">
+
         <button type="button" class="media-btn" id="photoBtn">
           📷 Take Photo
         </button>
@@ -324,6 +340,7 @@ footer {
         <button type="button" class="media-btn" id="galleryBtn">
           🖼 Gallery
         </button>
+
       </div>
 
       <input type="file" id="photoInput"
@@ -338,16 +355,24 @@ footer {
 
       <p id="recordingInfo"></p>
 
-      <!-- DATE, TIME AND GPS DETAILS -->
-      <div class="media-meta" id="mediaMeta" style="display:none;">
-        <p id="mediaDateTime">📅 Date & Time: Waiting...</p>
-        <p id="mediaLocation">📍 Location: Getting GPS...</p>
+      <!-- DATE AND LOCATION DETAILS -->
+
+      <div class="media-meta" id="mediaMeta">
+
+        <p id="mediaDateTime"></p>
+
+        <p id="mediaLocation"></p>
+
         <p id="mediaAccuracy"></p>
+
       </div>
 
       <input type="hidden" id="location">
 
-      <label for="description">✏️ Description / Suggestions</label>
+      <label for="description">
+        ✏️ Description / Suggestions
+      </label>
+
       <textarea id="description"
                 placeholder="Describe the waste issue or give suggestions"></textarea>
 
@@ -358,19 +383,24 @@ footer {
       <p id="message" role="status"></p>
 
     </form>
+
   </div>
 </main>
 
 <!-- CAMERA SCREEN -->
+
 <div class="camera-screen" id="cameraScreen">
 
   <video id="livePreview" autoplay muted playsinline></video>
 
   <div class="camera-top">
+
     <button type="button" class="close-camera" id="closeCameraBtn">
       ✕ Close
     </button>
+
     <span>GREEN CAMPUS CAMERA</span>
+
   </div>
 
   <div class="camera-status" id="cameraStatus">
@@ -378,6 +408,7 @@ footer {
   </div>
 
   <div class="camera-bottom">
+
     <button type="button" class="start-record"
             id="startRecordBtn" aria-label="Start recording">
       ●
@@ -386,6 +417,7 @@ footer {
     <button type="button" class="stop-record" id="stopRecordBtn">
       ■ Stop Recording
     </button>
+
   </div>
 
 </div>
@@ -451,34 +483,40 @@ const submitBtn = document.getElementById("submitBtn");
 const message = document.getElementById("message");
 
 let selectedFile = null;
+let selectedGPS = null;
+let recordingGPS = null;
+
 let cameraStream = null;
 let recorder = null;
 let videoChunks = [];
 let recordingTimer = null;
 let seconds = 0;
 let previewURL = null;
-let recordingGPS = null;
-let selectedGPS = null;
+let recordingStartedAt = null;
 
 // ======================================
 // GET GPS LOCATION
 // ======================================
 
 function getCurrentGPS() {
+
   return new Promise((resolve, reject) => {
 
     if (!navigator.geolocation) {
-      reject(new Error("GPS is not supported."));
+      reject(new Error("GPS is not supported by this browser."));
       return;
     }
 
     navigator.geolocation.getCurrentPosition(
+
       position => {
+
         resolve({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           accuracy: position.coords.accuracy
         });
+
       },
 
       error => reject(error),
@@ -488,38 +526,25 @@ function getCurrentGPS() {
         timeout: 20000,
         maximumAge: 0
       }
+
     );
+
   });
+
 }
 
 // ======================================
-// ASK LOCATION PERMISSION
+// REQUEST LOCATION PERMISSION
 // ======================================
 
-async function requestLocationPermission() {
+function requestLocationPermission() {
 
-  try {
+  return getCurrentGPS();
 
-    const gps = await getCurrentGPS();
-
-    selectedGPS = gps;
-
-    return gps;
-
-  } catch (error) {
-
-    alert(
-      "Please allow Location permission for Green Campus and try again."
-    );
-
-    console.error(error);
-
-    return null;
-  }
 }
 
 // ======================================
-// FORMAT DATE
+// FORMAT DATE AND TIME
 // ======================================
 
 function formatDate(value) {
@@ -532,6 +557,7 @@ function formatDate(value) {
   }
 
   return date.toLocaleString();
+
 }
 
 // ======================================
@@ -555,10 +581,11 @@ async function getPlaceName(latitude, longitude) {
   const data = await response.json();
 
   return data.name || data.display_name || "";
+
 }
 
 // ======================================
-// UPDATE MEDIA DATE AND LOCATION
+// UPDATE DATE AND LOCATION
 // ======================================
 
 async function updateMediaDetails(file, gpsAtCapture = null) {
@@ -566,7 +593,7 @@ async function updateMediaDetails(file, gpsAtCapture = null) {
   mediaMeta.style.display = "block";
 
   mediaDateTime.textContent = "📅 Date & Time: Reading...";
-  mediaLocation.textContent = "📍 Location: Getting GPS...";
+  mediaLocation.textContent = "📍 Location: Finding location...";
   mediaAccuracy.textContent = "";
 
   locationInput.value = "";
@@ -581,7 +608,7 @@ async function updateMediaDetails(file, gpsAtCapture = null) {
     ? "Device GPS"
     : "";
 
-  // READ PHOTO GPS METADATA IF AVAILABLE
+  // READ PHOTO METADATA
 
   if (file.type.startsWith("image/") && window.exifr) {
 
@@ -607,18 +634,21 @@ async function updateMediaDetails(file, gpsAtCapture = null) {
         };
 
         locationSource = "GPS embedded in photo";
+
       }
 
     } catch (error) {
 
       console.log("Photo metadata unavailable:", error);
+
     }
+
   }
 
   mediaDateTime.textContent =
     "📅 Date & Time: " + formatDate(capturedDate);
 
-  // GET CURRENT GPS IF NEEDED
+  // GET DEVICE LOCATION IF PHOTO HAS NO GPS
 
   if (!gps) {
 
@@ -631,23 +661,27 @@ async function updateMediaDetails(file, gpsAtCapture = null) {
     } catch (error) {
 
       mediaLocation.textContent =
-        "📍 Location unavailable. Please allow GPS permission.";
+        "📍 Location unavailable. Please allow location permission.";
 
       return;
+
     }
+
   }
 
   const lat = Number(gps.latitude);
   const lon = Number(gps.longitude);
 
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-    mediaLocation.textContent = "📍 Invalid GPS location.";
+
+    mediaLocation.textContent =
+      "📍 GPS coordinates unavailable.";
+
     return;
+
   }
 
-  // SAVE COORDINATES
-
-  locationInput.value =
+  const coordinates =
     lat.toFixed(6) + ", " + lon.toFixed(6);
 
   mediaLocation.textContent =
@@ -658,39 +692,44 @@ async function updateMediaDetails(file, gpsAtCapture = null) {
       ? "Accuracy: about " + Math.round(gps.accuracy) + " m. "
       : "") + locationSource;
 
-  // GET PLACE NAME
+  // FIND PLACE NAME
+
+  let placeName = "";
 
   try {
 
-    const placeName = await getPlaceName(lat, lon);
-
-    if (placeName) {
-
-      mediaLocation.textContent =
-        "📍 Place: " + placeName +
-        " | GPS: " + lat.toFixed(6) +
-        ", " + lon.toFixed(6);
-
-    } else {
-
-      mediaLocation.textContent =
-        "📍 GPS: " + lat.toFixed(6) +
-        ", " + lon.toFixed(6);
-    }
+    placeName = await getPlaceName(lat, lon);
 
   } catch (error) {
 
-    console.error(error);
+    console.warn("Place name lookup failed:", error);
+
+  }
+
+  if (placeName) {
 
     mediaLocation.textContent =
-      "📍 GPS: " + lat.toFixed(6) +
-      ", " + lon.toFixed(6) +
-      " (Place name unavailable)";
+      "📍 Place: " + placeName +
+      " | GPS: " + coordinates;
+
+    // Store place name and coordinates together.
+    locationInput.value =
+      placeName + " | GPS: " + coordinates;
+
+  } else {
+
+    mediaLocation.textContent =
+      "📍 GPS: " + coordinates +
+      " | Place name unavailable";
+
+    locationInput.value = coordinates;
+
   }
+
 }
 
 // ======================================
-// SHOW SELECTED MEDIA
+// SHOW SELECTED PHOTO OR VIDEO
 // ======================================
 
 async function showFile(file, gpsAtCapture = null) {
@@ -717,56 +756,138 @@ async function showFile(file, gpsAtCapture = null) {
 
     videoPreview.src = previewURL;
     videoPreview.style.display = "block";
+
   }
 
   recordingInfo.textContent =
     "Media selected: " + file.name;
 
   await updateMediaDetails(file, gpsAtCapture);
+
 }
 
 // ======================================
 // TAKE PHOTO
 // ======================================
 
-photoBtn.addEventListener("click", async () => {
+photoBtn.addEventListener("click", () => {
 
-  const gps = await requestLocationPermission();
+  // Invoke GPS request directly from the button click.
+  const gpsPromise = requestLocationPermission();
 
-  if (!gps) return;
-
-  selectedGPS = gps;
-
+  // Open the photo picker while the click is active.
   photoInput.click();
+
+  gpsPromise.then(gps => {
+
+    selectedGPS = gps;
+
+    if (photoInput.files.length > 0) {
+      updateMediaDetails(photoInput.files[0], gps);
+    }
+
+  }).catch(error => {
+
+    selectedGPS = null;
+
+    console.error("Location permission error:", error);
+
+    alert(
+      "Please allow Location permission for Green Campus."
+    );
+
+  });
+
 });
 
-photoInput.addEventListener("change", () => {
+photoInput.addEventListener("change", async () => {
 
-  if (photoInput.files.length > 0) {
-    showFile(photoInput.files[0], selectedGPS);
+  if (!photoInput.files.length) return;
+
+  const file = photoInput.files[0];
+
+  try {
+
+    const gps = await requestLocationPermission();
+
+    selectedGPS = gps;
+
+    await showFile(file, gps);
+
+  } catch (error) {
+
+    selectedGPS = null;
+
+    await showFile(file, null);
+
+    console.error(error);
+
+    mediaLocation.textContent =
+      "📍 Location unavailable. Please allow location permission.";
+
   }
+
 });
 
 // ======================================
 // OPEN GALLERY
 // ======================================
 
-galleryBtn.addEventListener("click", async () => {
+galleryBtn.addEventListener("click", () => {
 
-  const gps = await requestLocationPermission();
-
-  if (!gps) return;
-
-  selectedGPS = gps;
+  const gpsPromise = requestLocationPermission();
 
   galleryInput.click();
+
+  gpsPromise.then(gps => {
+
+    selectedGPS = gps;
+
+    if (galleryInput.files.length > 0) {
+      updateMediaDetails(galleryInput.files[0], gps);
+    }
+
+  }).catch(error => {
+
+    selectedGPS = null;
+
+    console.error(error);
+
+    alert(
+      "Please allow Location permission for Green Campus."
+    );
+
+  });
+
 });
 
-galleryInput.addEventListener("change", () => {
+galleryInput.addEventListener("change", async () => {
 
-  if (galleryInput.files.length > 0) {
-    showFile(galleryInput.files[0], selectedGPS);
+  if (!galleryInput.files.length) return;
+
+  const file = galleryInput.files[0];
+
+  try {
+
+    const gps = await requestLocationPermission();
+
+    selectedGPS = gps;
+
+    await showFile(file, gps);
+
+  } catch (error) {
+
+    selectedGPS = null;
+
+    await showFile(file, null);
+
+    console.error(error);
+
+    mediaLocation.textContent =
+      "📍 Location unavailable. Please allow location permission.";
+
   }
+
 });
 
 // ======================================
@@ -775,22 +896,42 @@ galleryInput.addEventListener("change", () => {
 
 videoBtn.addEventListener("click", async () => {
 
-  const gps = await requestLocationPermission();
+  // Request location permission from the button click.
+  const gpsPromise = requestLocationPermission();
 
-  if (!gps) return;
+  if (
+    !navigator.mediaDevices?.getUserMedia ||
+    !window.MediaRecorder
+  ) {
 
-  recordingGPS = gps;
+    alert(
+      "Video recording is not supported in this browser."
+    );
+
+    return;
+
+  }
 
   try {
 
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: {
-          ideal: "environment"
-        }
-      },
-      audio: false
-    });
+    // Start camera permission request immediately.
+    const cameraPromise =
+      navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: {
+            ideal: "environment"
+          }
+        },
+        audio: false
+      });
+
+    const results = await Promise.all([
+      gpsPromise,
+      cameraPromise
+    ]);
+
+    recordingGPS = results[0];
+    cameraStream = results[1];
 
     livePreview.srcObject = cameraStream;
 
@@ -808,10 +949,14 @@ videoBtn.addEventListener("click", async () => {
 
     console.error(error);
 
-    alert("Please allow camera permission.");
+    alert(
+      "Please allow Location and Camera permissions for Green Campus."
+    );
 
     closeCamera();
+
   }
+
 });
 
 // ======================================
@@ -837,17 +982,20 @@ startRecordBtn.addEventListener("click", () => {
 
     videoChunks = [];
     seconds = 0;
+    recordingStartedAt = new Date();
 
     recorder.ondataavailable = event => {
 
       if (event.data && event.data.size > 0) {
         videoChunks.push(event.data);
       }
+
     };
 
     recorder.onstop = () => {
 
       clearInterval(recordingTimer);
+      recordingTimer = null;
 
       const blob = new Blob(videoChunks, {
         type: recorder.mimeType || "video/webm"
@@ -861,10 +1009,14 @@ startRecordBtn.addEventListener("click", () => {
         const recordedFile = new File(
           [blob],
           "campus-waste-video." + extension,
-          { type: blob.type }
+          {
+            type: blob.type,
+            lastModified: recordingStartedAt.getTime()
+          }
         );
 
         showFile(recordedFile, recordingGPS);
+
       }
 
       recorder = null;
@@ -873,6 +1025,7 @@ startRecordBtn.addEventListener("click", () => {
 
       recordingInfo.textContent =
         "Video recording completed. You can submit your report.";
+
     };
 
     recorder.start();
@@ -880,7 +1033,8 @@ startRecordBtn.addEventListener("click", () => {
     startRecordBtn.style.display = "none";
     stopRecordBtn.style.display = "inline-block";
 
-    cameraStatus.textContent = "🔴 Recording: 0 / 30 seconds";
+    cameraStatus.textContent =
+      "🔴 Recording: 0 / 30 seconds";
 
     recordingTimer = setInterval(() => {
 
@@ -902,23 +1056,33 @@ startRecordBtn.addEventListener("click", () => {
     alert("Unable to start video recording.");
 
     recorder = null;
+
   }
+
 });
 
 // ======================================
-// STOP VIDEO
+// STOP VIDEO RECORDING
 // ======================================
 
-stopRecordBtn.addEventListener("click", stopRecording);
+stopRecordBtn.addEventListener("click", () => {
+  stopRecording();
+});
 
 function stopRecording() {
 
   if (recorder && recorder.state !== "inactive") {
 
     clearInterval(recordingTimer);
+    recordingTimer = null;
+
+    cameraStatus.textContent =
+      "Stopping recording...";
 
     recorder.stop();
+
   }
+
 }
 
 // ======================================
@@ -928,6 +1092,7 @@ function stopRecording() {
 function closeCamera() {
 
   clearInterval(recordingTimer);
+  recordingTimer = null;
 
   if (cameraStream) {
 
@@ -936,6 +1101,7 @@ function closeCamera() {
     });
 
     cameraStream = null;
+
   }
 
   livePreview.srcObject = null;
@@ -944,19 +1110,25 @@ function closeCamera() {
 
   startRecordBtn.style.display = "block";
   stopRecordBtn.style.display = "none";
+
 }
 
 closeCameraBtn.addEventListener("click", () => {
 
   if (recorder && recorder.state !== "inactive") {
+
     stopRecording();
+
   } else {
+
     closeCamera();
+
   }
+
 });
 
 // ======================================
-// SUBMIT REPORT
+// SUBMIT REPORT TO SUPABASE
 // ======================================
 
 reportForm.addEventListener("submit", async event => {
@@ -972,36 +1144,40 @@ reportForm.addEventListener("submit", async event => {
   if (!selectedFile) {
 
     message.style.color = "#b91c1c";
+
     message.textContent =
       "Please take a photo, record a video, or select media from Gallery.";
 
     return;
+
   }
 
   if (!locationValue) {
 
     message.style.color = "#b91c1c";
+
     message.textContent =
-      "GPS location is required. Please select the media again and allow Location permission.";
+      "Location is not available. Please select the media again and allow Location permission.";
 
     return;
+
   }
 
   if (selectedFile.size > 50 * 1024 * 1024) {
 
     message.style.color = "#b91c1c";
+
     message.textContent =
       "File is too large. Please select a file below 50 MB.";
 
     return;
+
   }
 
   submitBtn.disabled = true;
   submitBtn.textContent = "Submitting...";
 
   message.textContent = "";
-
-  let uploadedPath = null;
 
   try {
 
@@ -1013,7 +1189,7 @@ reportForm.addEventListener("submit", async event => {
     const filePath =
       "reports/" + crypto.randomUUID() + "-" + safeName;
 
-    // UPLOAD MEDIA
+    // UPLOAD MEDIA TO PRIVATE STORAGE BUCKET
 
     const { error: uploadError } =
       await supabaseClient.storage
@@ -1027,9 +1203,7 @@ reportForm.addEventListener("submit", async event => {
       throw uploadError;
     }
 
-    uploadedPath = filePath;
-
-    // INSERT REPORT
+    // SAVE REPORT DETAILS
 
     const { error: insertError } =
       await supabaseClient
@@ -1072,9 +1246,17 @@ reportForm.addEventListener("submit", async event => {
 
     locationInput.value = "";
 
+    if (previewURL) {
+      URL.revokeObjectURL(previewURL);
+      previewURL = null;
+    }
+
   } catch (error) {
 
-    console.error("Report submission error:", error);
+    console.error(
+      "Report submission error:",
+      error
+    );
 
     message.style.color = "#b91c1c";
 
@@ -1082,16 +1264,15 @@ reportForm.addEventListener("submit", async event => {
       "Report submission failed: " +
       (error.message || "Please try again.");
 
-    // If database insert failed after upload, the uploaded file
-    // may remain in Storage. Admin can review/remove orphan files.
-
   } finally {
 
     submitBtn.disabled = false;
 
     submitBtn.textContent =
       "Submit Anonymous Report";
+
   }
+
 });
 
 </script>
