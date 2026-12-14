@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -153,6 +152,22 @@ textarea {
   font-weight: bold;
 }
 
+.media-meta {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 9px;
+  color: #166534;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.media-meta p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+
 /* CAMERA SCREEN */
 .camera-screen {
   display: none;
@@ -198,7 +213,6 @@ textarea {
   color: white;
 }
 
-/* RED BUTTON AND STOP BUTTON AT BOTTOM */
 .camera-bottom {
   position: absolute;
   bottom: 35px;
@@ -296,7 +310,6 @@ footer {
 
     <form id="reportForm">
 
-      <!-- 1. ADD PHOTO OR VIDEO FIRST -->
       <label>📷 Add Photo or Video</label>
 
       <div class="media-options">
@@ -325,17 +338,19 @@ footer {
 
       <p id="recordingInfo"></p>
 
-      <!-- 2. WASTE LOCATION AFTER MEDIA -->
-      <label for="location">📍 Waste Location</label>
-      <input type="text" id="location"
-             placeholder="Enter the waste location" required>
+      <!-- DATE, TIME AND GPS DETAILS -->
+      <div class="media-meta" id="mediaMeta" style="display:none;">
+        <p id="mediaDateTime">📅 Date & Time: Waiting...</p>
+        <p id="mediaLocation">📍 Location: Getting GPS...</p>
+        <p id="mediaAccuracy"></p>
+      </div>
 
-      <!-- 3. DESCRIPTION AFTER LOCATION -->
+      <input type="hidden" id="location">
+
       <label for="description">✏️ Description / Suggestions</label>
       <textarea id="description"
                 placeholder="Describe the waste issue or give suggestions"></textarea>
 
-      <!-- 4. SUBMIT -->
       <button type="submit" class="submit-btn" id="submitBtn">
         Submit Anonymous Report
       </button>
@@ -381,6 +396,7 @@ footer {
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
 
 <script>
 // SUPABASE CONNECTION
@@ -413,6 +429,12 @@ const closeCameraBtn = document.getElementById("closeCameraBtn");
 const cameraStatus = document.getElementById("cameraStatus");
 const recordingInfo = document.getElementById("recordingInfo");
 
+const mediaMeta = document.getElementById("mediaMeta");
+const mediaDateTime = document.getElementById("mediaDateTime");
+const mediaLocation = document.getElementById("mediaLocation");
+const mediaAccuracy = document.getElementById("mediaAccuracy");
+const locationInput = document.getElementById("location");
+
 const reportForm = document.getElementById("reportForm");
 const submitBtn = document.getElementById("submitBtn");
 const message = document.getElementById("message");
@@ -424,9 +446,206 @@ let videoChunks = [];
 let recordingTimer = null;
 let seconds = 0;
 let previewURL = null;
+let recordingGPS = null;
+
+// GET CURRENT GPS LOCATION
+function getCurrentGPS() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("This browser does not support GPS location."));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      position => resolve({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracy: position.coords.accuracy
+      }),
+      error => reject(error),
+      {
+        enableHighAccuracy: true,
+        timeout: 20000,
+        maximumAge: 0
+      }
+    );
+  });
+}
+
+// FORMAT DATE AND TIME
+function formatDate(value) {
+  const date = value instanceof Date ? value : new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Date/time unavailable";
+  }
+
+  return date.toLocaleString();
+}
+
+// GET PLACE NAME FROM GPS COORDINATES
+async function getPlaceName(latitude, longitude) {
+  const url =
+    "https://nominatim.openstreetmap.org/reverse?format=jsonv2" +
+    "&lat=" + encodeURIComponent(latitude) +
+    "&lon=" + encodeURIComponent(longitude) +
+    "&zoom=18&addressdetails=1";
+
+  const response = await fetch(url, {
+    headers: {
+      "Accept": "application/json"
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error("Place name lookup failed.");
+  }
+
+  const data = await response.json();
+
+  return data.name || data.display_name || "";
+}
+
+// UPDATE DATE, TIME AND LOCATION DETAILS
+async function updateMediaDetails(file, gpsAtCapture = null) {
+
+  mediaMeta.style.display = "block";
+
+  mediaDateTime.textContent = "📅 Date & Time: Reading...";
+  mediaLocation.textContent = "📍 Location: Getting GPS...";
+  mediaAccuracy.textContent = "";
+
+  locationInput.value = "";
+
+  let capturedDate = file.lastModified
+    ? new Date(file.lastModified)
+    : new Date();
+
+  let gps = gpsAtCapture;
+
+  let locationSource = gpsAtCapture
+    ? "GPS captured when recording started"
+    : "";
+
+  // READ PHOTO EXIF DATA IF AVAILABLE
+  if (file.type.startsWith("image/") && window.exifr) {
+
+    try {
+      const exif = await exifr.parse(file);
+
+      if (exif?.DateTimeOriginal) {
+        capturedDate = exif.DateTimeOriginal;
+      }
+
+      const embeddedGPS = await exifr.gps(file);
+
+      if (
+        embeddedGPS?.latitude != null &&
+        embeddedGPS?.longitude != null
+      ) {
+        gps = {
+          latitude: embeddedGPS.latitude,
+          longitude: embeddedGPS.longitude,
+          accuracy: null
+        };
+
+        locationSource = "GPS embedded in photo";
+      }
+
+    } catch (error) {
+      console.log("Photo metadata not available:", error);
+    }
+  }
+
+  mediaDateTime.textContent =
+    "📅 Date & Time: " + formatDate(capturedDate);
+
+  // IF MEDIA HAS NO GPS, GET CURRENT DEVICE GPS
+  if (!gps) {
+
+    mediaLocation.textContent =
+      "📍 Location: Getting current device location...";
+
+    try {
+      gps = await getCurrentGPS();
+
+      locationSource =
+        "Current device GPS (not embedded in the media)";
+
+    } catch (error) {
+
+      console.warn("GPS unavailable:", error);
+
+      mediaLocation.textContent =
+        "📍 Location: Not available. Allow location permission and select the media again.";
+
+      mediaAccuracy.textContent = "";
+
+      return;
+    }
+  }
+
+  const lat = Number(gps.latitude);
+  const lon = Number(gps.longitude);
+
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+
+    mediaLocation.textContent =
+      "📍 Location: GPS coordinates unavailable.";
+
+    return;
+  }
+
+  // SAVE GPS COORDINATES IN THE EXISTING LOCATION COLUMN
+  locationInput.value =
+    lat.toFixed(6) + ", " + lon.toFixed(6);
+
+  mediaLocation.textContent =
+    "📍 Location: " + lat.toFixed(6) +
+    ", " + lon.toFixed(6) +
+    " (finding place name...)";
+
+  mediaAccuracy.textContent =
+    (gps.accuracy != null
+      ? "Accuracy: about " + Math.round(gps.accuracy) + " m. "
+      : "") +
+    locationSource +
+    " | Place-name lookup uses OpenStreetMap.";
+
+  // FIND READABLE PLACE NAME
+  try {
+
+    const placeName = await getPlaceName(lat, lon);
+
+    if (placeName) {
+
+      mediaLocation.textContent =
+        "📍 Place: " + placeName +
+        " | GPS: " + lat.toFixed(6) +
+        ", " + lon.toFixed(6);
+
+    } else {
+
+      mediaLocation.textContent =
+        "📍 Location: " + lat.toFixed(6) +
+        ", " + lon.toFixed(6) +
+        " (place name not found)";
+    }
+
+  } catch (error) {
+
+    console.warn("Reverse geocoding error:", error);
+
+    mediaLocation.textContent =
+      "📍 Location: " + lat.toFixed(6) +
+      ", " + lon.toFixed(6) +
+      " (place name unavailable)";
+  }
+}
 
 // SHOW SELECTED PHOTO OR VIDEO
-function showFile(file) {
+async function showFile(file, gpsAtCapture = null) {
+
   if (!file) return;
 
   selectedFile = file;
@@ -441,14 +660,20 @@ function showFile(file) {
   videoPreview.style.display = "none";
 
   if (file.type.startsWith("image/")) {
+
     preview.src = previewURL;
     preview.style.display = "block";
+
   } else if (file.type.startsWith("video/")) {
+
     videoPreview.src = previewURL;
     videoPreview.style.display = "block";
   }
 
-  recordingInfo.textContent = "Media selected: " + file.name;
+  recordingInfo.textContent =
+    "Media selected: " + file.name;
+
+  await updateMediaDetails(file, gpsAtCapture);
 }
 
 // TAKE PHOTO
@@ -457,6 +682,7 @@ photoBtn.addEventListener("click", () => {
 });
 
 photoInput.addEventListener("change", () => {
+
   if (photoInput.files.length > 0) {
     showFile(photoInput.files[0]);
   }
@@ -468,26 +694,38 @@ galleryBtn.addEventListener("click", () => {
 });
 
 galleryInput.addEventListener("change", () => {
+
   if (galleryInput.files.length > 0) {
     showFile(galleryInput.files[0]);
   }
 });
 
-// OPEN CAMERA - RECORDING DOES NOT START YET
+// OPEN CAMERA
 videoBtn.addEventListener("click", async () => {
 
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    alert("Video recording is not supported in this browser. Please use Gallery.");
+  if (
+    !navigator.mediaDevices?.getUserMedia ||
+    !window.MediaRecorder
+  ) {
+    alert(
+      "Video recording is not supported in this browser. Please use Gallery."
+    );
     return;
   }
 
   try {
+
     cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "environment" } },
+      video: {
+        facingMode: {
+          ideal: "environment"
+        }
+      },
       audio: false
     });
 
     livePreview.srcObject = cameraStream;
+
     await livePreview.play();
 
     cameraScreen.style.display = "block";
@@ -499,18 +737,39 @@ videoBtn.addEventListener("click", async () => {
       "Camera ready. Press the red button to record.";
 
   } catch (error) {
+
     console.error(error);
-    alert("Please allow camera permission and try again.");
+
+    alert(
+      "Please allow camera permission and try again."
+    );
+
     closeCamera();
   }
 });
 
-// START RECORDING ONLY AFTER RED BUTTON PRESS
-startRecordBtn.addEventListener("click", () => {
+// START VIDEO RECORDING
+startRecordBtn.addEventListener("click", async () => {
 
   if (!cameraStream || recorder) return;
 
+  // GET GPS WHEN RECORDING STARTS
+  recordingGPS = null;
+
   try {
+
+    recordingGPS = await getCurrentGPS();
+
+  } catch (gpsError) {
+
+    console.warn(
+      "Could not get GPS at video start:",
+      gpsError
+    );
+  }
+
+  try {
+
     const mimeType = [
       "video/webm;codecs=vp8",
       "video/webm",
@@ -526,6 +785,7 @@ startRecordBtn.addEventListener("click", () => {
     seconds = 0;
 
     recorder.ondataavailable = event => {
+
       if (event.data && event.data.size > 0) {
         videoChunks.push(event.data);
       }
@@ -541,18 +801,23 @@ startRecordBtn.addEventListener("click", () => {
       });
 
       if (blob.size > 0) {
-        const extension = blob.type.includes("mp4") ? "mp4" : "webm";
+
+        const extension =
+          blob.type.includes("mp4") ? "mp4" : "webm";
 
         const recordedFile = new File(
           [blob],
           "campus-waste-video." + extension,
-          { type: blob.type }
+          {
+            type: blob.type
+          }
         );
 
-        showFile(recordedFile);
+        showFile(recordedFile, recordingGPS);
       }
 
       recorder = null;
+
       closeCamera();
 
       recordingInfo.textContent =
@@ -564,7 +829,8 @@ startRecordBtn.addEventListener("click", () => {
     startRecordBtn.style.display = "none";
     stopRecordBtn.style.display = "inline-block";
 
-    cameraStatus.textContent = "🔴 Recording: 0 / 30 seconds";
+    cameraStatus.textContent =
+      "🔴 Recording: 0 / 30 seconds";
 
     recordingTimer = setInterval(() => {
 
@@ -580,8 +846,11 @@ startRecordBtn.addEventListener("click", () => {
     }, 1000);
 
   } catch (error) {
+
     console.error(error);
+
     alert("Unable to start video recording.");
+
     recorder = null;
   }
 });
@@ -592,12 +861,15 @@ stopRecordBtn.addEventListener("click", () => {
 });
 
 function stopRecording() {
+
   if (recorder && recorder.state !== "inactive") {
 
     clearInterval(recordingTimer);
     recordingTimer = null;
 
-    cameraStatus.textContent = "Stopping recording...";
+    cameraStatus.textContent =
+      "Stopping recording...";
+
     recorder.stop();
   }
 }
@@ -609,7 +881,11 @@ function closeCamera() {
   recordingTimer = null;
 
   if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
+
+    cameraStream.getTracks().forEach(track => {
+      track.stop();
+    });
+
     cameraStream = null;
   }
 
@@ -620,7 +896,7 @@ function closeCamera() {
   stopRecordBtn.style.display = "none";
 }
 
-// CLOSE BUTTON
+// CLOSE CAMERA BUTTON
 closeCameraBtn.addEventListener("click", () => {
 
   if (recorder && recorder.state !== "inactive") {
@@ -642,16 +918,32 @@ reportForm.addEventListener("submit", async event => {
     document.getElementById("description").value.trim();
 
   if (!selectedFile) {
+
     message.style.color = "#b91c1c";
+
     message.textContent =
       "Please take a photo, record a video, or select media from Gallery.";
+
+    return;
+  }
+
+  if (!locationValue) {
+
+    message.style.color = "#b91c1c";
+
+    message.textContent =
+      "GPS location is not available. Please allow location permission and select the photo/video again.";
+
     return;
   }
 
   if (selectedFile.size > 50 * 1024 * 1024) {
+
     message.style.color = "#b91c1c";
+
     message.textContent =
       "File is too large. Please select a file below 50 MB.";
+
     return;
   }
 
@@ -662,35 +954,43 @@ reportForm.addEventListener("submit", async event => {
   try {
 
     const safeName = selectedFile.name.replace(
-      /[^a-zA-Z0-9._-]/g, "_"
+      /[^a-zA-Z0-9._-]/g,
+      "_"
     );
 
     const filePath =
       "reports/" + crypto.randomUUID() + "-" + safeName;
 
     // UPLOAD MEDIA TO PRIVATE STORAGE BUCKET
-    const { error: uploadError } = await supabaseClient.storage
-      .from("waste-photos")
-      .upload(filePath, selectedFile, {
-        contentType: selectedFile.type,
-        upsert: false
-      });
+    const { error: uploadError } =
+      await supabaseClient.storage
+        .from("waste-photos")
+        .upload(filePath, selectedFile, {
+          contentType: selectedFile.type,
+          upsert: false
+        });
 
-    if (uploadError) throw uploadError;
+    if (uploadError) {
+      throw uploadError;
+    }
 
     // SAVE REPORT DETAILS
-    const { error: insertError } = await supabaseClient
-      .from("waste_reports")
-      .insert([{
-        location: locationValue,
-        description: descriptionValue,
-        image_path: filePath,
-        status: "Pending"
-      }]);
+    const { error: insertError } =
+      await supabaseClient
+        .from("waste_reports")
+        .insert([{
+          location: locationValue,
+          description: descriptionValue,
+          image_path: filePath,
+          status: "Pending"
+        }]);
 
-    if (insertError) throw insertError;
+    if (insertError) {
+      throw insertError;
+    }
 
     message.style.color = "#15803d";
+
     message.textContent =
       "Report submitted successfully. Thank you for helping keep our campus clean!";
 
@@ -706,11 +1006,24 @@ reportForm.addEventListener("submit", async event => {
 
     recordingInfo.textContent = "";
 
+    mediaMeta.style.display = "none";
+
+    mediaDateTime.textContent = "";
+    mediaLocation.textContent = "";
+    mediaAccuracy.textContent = "";
+
+    locationInput.value = "";
+    recordingGPS = null;
+
   } catch (error) {
 
-    console.error("Report submission error:", error);
+    console.error(
+      "Report submission error:",
+      error
+    );
 
     message.style.color = "#b91c1c";
+
     message.textContent =
       "Report submission failed: " +
       (error.message || "Please try again.");
@@ -718,7 +1031,9 @@ reportForm.addEventListener("submit", async event => {
   } finally {
 
     submitBtn.disabled = false;
-    submitBtn.textContent = "Submit Anonymous Report";
+
+    submitBtn.textContent =
+      "Submit Anonymous Report";
   }
 });
 </script>
