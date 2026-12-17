@@ -491,7 +491,8 @@ let previewURL = null;
 let recordingStartedAt = null;
 
 // ======================================
-// GET GPS LOCATION (CAMERA PHOTO / RECORDED VIDEO ONLY)
+// GET GPS LOCATION
+// CAMERA PHOTO / RECORDED VIDEO ONLY
 // ======================================
 
 function getCurrentGPS() {
@@ -514,6 +515,7 @@ function getCurrentGPS() {
 }
 
 // FORMAT DATE AND TIME
+
 function formatDate(value) {
   const date = value instanceof Date ? value : new Date(value);
 
@@ -524,7 +526,9 @@ function formatDate(value) {
   return date.toLocaleString();
 }
 
-// GET PLACE NAME (COORDINATES ARE NOT DISPLAYED)
+// GET PLACE NAME
+// COORDINATES ARE NOT DISPLAYED
+
 async function getPlaceName(latitude, longitude) {
   const url =
     "https://nominatim.openstreetmap.org/reverse?format=jsonv2" +
@@ -544,6 +548,7 @@ async function getPlaceName(latitude, longitude) {
 }
 
 // UPDATE MEDIA DATE / LOCATION BY SOURCE
+
 async function updateMediaDetails(file, mode, gpsAtCapture = null) {
   mediaMeta.style.display = "block";
   mediaDateTime.textContent = "📅 Date & Time: Reading...";
@@ -555,7 +560,9 @@ async function updateMediaDetails(file, mode, gpsAtCapture = null) {
     ? new Date(file.lastModified)
     : new Date();
 
-  // Read image date only. Never read embedded GPS from gallery files.
+  // Read image date only.
+  // Never read embedded GPS from gallery files.
+
   if (file.type.startsWith("image/") && window.exifr) {
     try {
       const exif = await exifr.parse(file, { gps: false });
@@ -614,6 +621,7 @@ async function updateMediaDetails(file, mode, gpsAtCapture = null) {
 }
 
 // SHOW SELECTED PHOTO OR VIDEO
+
 async function showFile(file, mode, gpsAtCapture = null) {
   if (!file) return;
 
@@ -643,7 +651,11 @@ async function showFile(file, mode, gpsAtCapture = null) {
   await updateMediaDetails(file, mode, gpsAtCapture);
 }
 
-// TAKE PHOTO: AUTOMATIC GPS + REQUIRED MANUAL LOCATION
+// ======================================
+// TAKE PHOTO
+// AUTOMATIC GPS + REQUIRED MANUAL LOCATION
+// ======================================
+
 photoBtn.addEventListener("click", () => photoInput.click());
 
 photoInput.addEventListener("change", async () => {
@@ -671,7 +683,11 @@ photoInput.addEventListener("change", async () => {
   }
 });
 
-// GALLERY: MANUAL LOCATION ONLY. NO GPS OR GEO-TAG.
+// ======================================
+// GALLERY
+// MANUAL LOCATION ONLY. NO GPS OR GEO-TAG.
+// ======================================
+
 galleryBtn.addEventListener("click", () => galleryInput.click());
 
 galleryInput.addEventListener("change", async () => {
@@ -707,6 +723,7 @@ videoBtn.addEventListener("click", async () => {
   try {
 
     // Start camera permission request immediately.
+
     const cameraPromise =
       navigator.mediaDevices.getUserMedia({
         video: {
@@ -858,6 +875,7 @@ function stopRecording() {
 }
 
 // STOP BUTTON
+
 stopRecordBtn.addEventListener("click", () => {
   stopRecording();
 });
@@ -888,6 +906,7 @@ function closeCamera() {
 closeCameraBtn.addEventListener("click", () => {
   closeCamera();
 });
+
 // ======================================
 // SUBMIT REPORT TO SUPABASE
 // ======================================
@@ -940,6 +959,9 @@ reportForm.addEventListener("submit", async event => {
 
   message.textContent = "";
 
+  let submissionStage = "Storage upload";
+  let uploadedFilePath = null;
+
   try {
 
     const safeName = selectedFile.name.replace(
@@ -949,6 +971,8 @@ reportForm.addEventListener("submit", async event => {
 
     const filePath =
       "reports/" + crypto.randomUUID() + "-" + safeName;
+
+    uploadedFilePath = filePath;
 
     // UPLOAD MEDIA TO PRIVATE STORAGE BUCKET
 
@@ -965,6 +989,8 @@ reportForm.addEventListener("submit", async event => {
     }
 
     // SAVE REPORT DETAILS
+
+    submissionStage = "Database insert";
 
     const { error: insertError } =
       await supabaseClient
@@ -990,6 +1016,8 @@ reportForm.addEventListener("submit", async event => {
     selectedFile = null;
     selectedGPS = null;
     recordingGPS = null;
+    selectedMediaMode = "";
+    autoLocationValue = "";
 
     preview.style.display = "none";
     videoPreview.style.display = "none";
@@ -1021,8 +1049,21 @@ reportForm.addEventListener("submit", async event => {
 
     message.style.color = "#b91c1c";
 
+    // If database insert failed after upload,
+    // remove the unused uploaded media file.
+
+    if (submissionStage === "Database insert" && uploadedFilePath) {
+      const { error: cleanupError } = await supabaseClient.storage
+        .from("waste-photos")
+        .remove([uploadedFilePath]);
+
+      if (cleanupError) {
+        console.warn("Could not remove unused uploaded media:", cleanupError);
+      }
+    }
+
     message.textContent =
-      "Report submission failed: " +
+      "Failed at " + submissionStage + ": " +
       (error.message || "Please try again.");
 
   } finally {
