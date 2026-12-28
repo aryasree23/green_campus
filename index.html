@@ -438,14 +438,7 @@ const SUPABASE_KEY =
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY,
-  {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false
-    }
-  }
+  SUPABASE_KEY
 );
 
 // ======================================
@@ -499,7 +492,6 @@ let recordingStartedAt = null;
 
 // ======================================
 // GET GPS LOCATION
-// CAMERA PHOTO / RECORDED VIDEO ONLY
 // ======================================
 
 function getCurrentGPS() {
@@ -533,8 +525,7 @@ function formatDate(value) {
   return date.toLocaleString();
 }
 
-// GET PLACE NAME
-// COORDINATES ARE NOT DISPLAYED
+// GET PLACE NAME (COORDINATES ARE NOT DISPLAYED)
 
 async function getPlaceName(latitude, longitude) {
   const url =
@@ -567,9 +558,7 @@ async function updateMediaDetails(file, mode, gpsAtCapture = null) {
     ? new Date(file.lastModified)
     : new Date();
 
-  // Read image date only.
-  // Never read embedded GPS from gallery files.
-
+  // Read image date only. Never read embedded GPS from gallery files.
   if (file.type.startsWith("image/") && window.exifr) {
     try {
       const exif = await exifr.parse(file, { gps: false });
@@ -659,40 +648,55 @@ async function showFile(file, mode, gpsAtCapture = null) {
 }
 
 // ======================================
-// TAKE PHOTO
-// AUTOMATIC GPS + REQUIRED MANUAL LOCATION
+// TAKE PHOTO: GPS STARTS WHEN BUTTON IS PRESSED
 // ======================================
 
-photoBtn.addEventListener("click", () => photoInput.click());
+let photoGPSPromise = null;
 
-photoInput.addEventListener("change", async () => {
-  if (!photoInput.files.length) return;
-
-  const file = photoInput.files[0];
-
+photoBtn.addEventListener("click", () => {
   selectedGPS = null;
   autoLocationValue = "";
 
+  // Start requesting GPS immediately on the button press.
+  photoGPSPromise = getCurrentGPS();
+
+  // Open device camera immediately while GPS is being obtained.
+  photoInput.click();
+});
+
+photoInput.addEventListener("change", async () => {
+  if (!photoInput.files.length) {
+    photoGPSPromise = null;
+    return;
+  }
+
+  const file = photoInput.files[0];
+
   try {
-    const gps = await getCurrentGPS();
+    const gps = photoGPSPromise
+      ? await photoGPSPromise
+      : await getCurrentGPS();
 
     selectedGPS = gps;
-
     await showFile(file, "camera-photo", gps);
 
   } catch (error) {
     console.warn("Photo GPS unavailable:", error);
 
+    selectedGPS = null;
     await showFile(file, "camera-photo", null);
 
     mediaLocation.textContent =
       "📍 Automatic location unavailable. Please enter it manually below.";
+
+  } finally {
+    photoGPSPromise = null;
   }
 });
 
 // ======================================
-// GALLERY
-// MANUAL LOCATION ONLY. NO GPS OR GEO-TAG.
+// GALLERY: MANUAL LOCATION ONLY
+// NO GPS OR GEO-TAG
 // ======================================
 
 galleryBtn.addEventListener("click", () => galleryInput.click());
@@ -730,7 +734,6 @@ videoBtn.addEventListener("click", async () => {
   try {
 
     // Start camera permission request immediately.
-
     const cameraPromise =
       navigator.mediaDevices.getUserMedia({
         video: {
@@ -966,9 +969,6 @@ reportForm.addEventListener("submit", async event => {
 
   message.textContent = "";
 
-  let submissionStage = "Storage upload";
-  let uploadedFilePath = null;
-
   try {
 
     const safeName = selectedFile.name.replace(
@@ -978,8 +978,6 @@ reportForm.addEventListener("submit", async event => {
 
     const filePath =
       "reports/" + crypto.randomUUID() + "-" + safeName;
-
-    uploadedFilePath = filePath;
 
     // UPLOAD MEDIA TO PRIVATE STORAGE BUCKET
 
@@ -996,8 +994,6 @@ reportForm.addEventListener("submit", async event => {
     }
 
     // SAVE REPORT DETAILS
-
-    submissionStage = "Database insert";
 
     const { error: insertError } =
       await supabaseClient
@@ -1056,21 +1052,8 @@ reportForm.addEventListener("submit", async event => {
 
     message.style.color = "#b91c1c";
 
-    // If database insert failed after upload,
-    // remove the unused uploaded media file.
-
-    if (submissionStage === "Database insert" && uploadedFilePath) {
-      const { error: cleanupError } = await supabaseClient.storage
-        .from("waste-photos")
-        .remove([uploadedFilePath]);
-
-      if (cleanupError) {
-        console.warn("Could not remove unused uploaded media:", cleanupError);
-      }
-    }
-
     message.textContent =
-      "Failed at " + submissionStage + ": " +
+      "Report submission failed: " +
       (error.message || "Please try again.");
 
   } finally {
